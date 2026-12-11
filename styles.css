@@ -363,6 +363,7 @@ ul,ol{padding-left:1.2em}
 .prose blockquote{margin:2em 0;padding:6px 0 6px 26px;border-left:3px solid var(--gold);font-family:var(--serif);font-size:1.35rem;line-height:1.5;color:var(--navy)}
 .prose ul li{margin-bottom:.5em}
 .dropcap > p:first-of-type:first-letter{font-family:var(--serif);float:left;font-size:4.2em;line-height:.8;margin:.08em .1em 0 0;color:var(--teal)}
+.dropcap > p:first-of-type{margin-bottom:0}
 .note{background:var(--ice);border-left:4px solid var(--teal);border-radius:0 var(--r) var(--r) 0;padding:18px 22px;font-size:.93rem}
 .note.gold{background:#fdf5e8;border-color:var(--gold)}
 .note p:last-child{margin:0}
@@ -768,7 +769,8 @@ details.acc[open] .acc-body{animation:fadeDown .35s var(--ease)}
 .book-card:hover .bc-book{transform:rotateY(-10deg) rotateX(2deg) translateY(-6px)}
 @media (prefers-reduced-motion:reduce){.bc-book{transition:none}}
 .book-card h3{margin-top:14px}
-.bc-more{margin:2px 0 0;align-self:stretch}
+.bc-more{margin:auto 0 0;padding-top:14px;align-self:stretch}
+.bc-more + .bc-links{margin-top:0}
 .bc-more summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:.88rem;color:var(--teal)}
 .bc-more summary::-webkit-details-marker{display:none}
 .bc-more summary:after{content:"";width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .3s var(--ease)}
@@ -881,3 +883,10 @@ details.acc[open] .acc-body{animation:fadeDown .35s var(--ease)}
 
 /* Title Case: every word starts with a capital in headings, buttons and labels (paragraphs stay as written) */
 h1,h2,h3,h4,.btn,.link-arrow,summary,.hero-meta div,.cred .c span,.bl-sub,.book-sub,.creds li b,.q .season,.crumbs{text-transform:capitalize}
+
+/* card-link-align: a card's closing link sits at the bottom, so links line up across a row */
+.grid > .card:has(> .link-arrow:last-child){display:flex;flex-direction:column;align-items:flex-start}
+.grid > .card > .link-arrow:last-child{margin-top:auto;padding-top:6px}
+
+/* Email addresses always stay lowercase, even inside Title Case buttons */
+a[href^="mailto:"]{text-transform:none!important}
