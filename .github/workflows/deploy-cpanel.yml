@@ -1,0 +1,57 @@
+name: Deploy website to cPanel
+
+on:
+  push:
+    paths:
+      - comings-foundation-website.zip
+      - .github/workflows/deploy-cpanel.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Validate and extract website
+        shell: python
+        run: |
+          from pathlib import Path, PurePosixPath
+          from stat import S_IFLNK
+          from zipfile import ZipFile
+
+          archive = Path("comings-foundation-website.zip")
+          destination = Path("site")
+
+          if not archive.is_file():
+              raise SystemExit("comings-foundation-website.zip was not found")
+
+          with ZipFile(archive) as zip_file:
+              for member in zip_file.infolist():
+                  path = PurePosixPath(member.filename)
+                  mode = member.external_attr >> 16
+                  if path.is_absolute() or ".." in path.parts:
+                      raise SystemExit(f"Unsafe archive path: {member.filename}")
+                  if mode and (mode & S_IFLNK) == S_IFLNK:
+                      raise SystemExit(f"Archive symlinks are not allowed: {member.filename}")
+              zip_file.extractall(destination)
+
+          if not (destination / "index.html").is_file():
+              raise SystemExit("The archive must contain an index.html at its root")
+
+      - name: Deploy to cPanel
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.6
+        with:
+          server: ${{ vars.CPANEL_FTP_HOST }}
+          username: ${{ vars.CPANEL_FTP_USERNAME }}
+          password: ${{ secrets.CPANEL_FTP_PASSWORD }}
+          port: ${{ vars.CPANEL_FTP_PORT }}
+          protocol: ftp
+          local-dir: ./site/
+          server-dir: ${{ vars.CPANEL_FTP_REMOTE_PATH }}
+          dangerous-clean-slate: true
