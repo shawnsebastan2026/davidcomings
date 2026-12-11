@@ -55,3 +55,14 @@ jobs:
           local-dir: ./site/
           server-dir: ${{ vars.CPANEL_FTP_REMOTE_PATH }}/
           dangerous-clean-slate: true
+
+      - name: Verify cPanel files
+        env:
+          FTP_HOST: ${{ vars.CPANEL_FTP_HOST }}
+          FTP_USERNAME: ${{ vars.CPANEL_FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.CPANEL_FTP_PASSWORD }}
+          FTP_PATH: ${{ vars.CPANEL_FTP_REMOTE_PATH }}
+        run: |
+          curl --fail --silent --show-error --list-only \
+            --user "$FTP_USERNAME:$FTP_PASSWORD" \
+            "ftp://$FTP_HOST$FTP_PATH/"
