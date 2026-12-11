@@ -66,3 +66,18 @@ jobs:
           curl --fail --silent --show-error --list-only \
             --user "$FTP_USERNAME:$FTP_PASSWORD" \
             "ftp://$FTP_HOST$FTP_PATH/"
+
+      - name: Configure cPanel domain document root
+        env:
+          CPANEL_HOST: ${{ vars.CPANEL_FTP_HOST }}
+          CPANEL_USERNAME: ${{ vars.CPANEL_FTP_USERNAME }}
+          CPANEL_PASSWORD: ${{ secrets.CPANEL_FTP_PASSWORD }}
+        run: |
+          response=$(curl --fail --silent --show-error \
+            --user "$CPANEL_USERNAME:$CPANEL_PASSWORD" \
+            --get \
+            --data-urlencode "domain=davidcomings.com" \
+            --data-urlencode "docroot=davidcomings.com" \
+            "https://$CPANEL_HOST:2083/execute/SubDomain/changedocroot")
+          printf '%s\n' "$response"
+          python -c 'import json,sys; data=json.load(sys.stdin); status=data.get("status"); errors=data.get("errors") or []; sys.exit(0 if status == 1 else f"cPanel domain configuration failed: {errors}")' <<< "$response"
