@@ -53,5 +53,5 @@ jobs:
           port: ${{ vars.CPANEL_FTP_PORT }}
           protocol: ftp
           local-dir: ./site/
-          server-dir: ${{ vars.CPANEL_FTP_REMOTE_PATH }}
+          server-dir: ${{ vars.CPANEL_FTP_REMOTE_PATH }}/
           dangerous-clean-slate: true
