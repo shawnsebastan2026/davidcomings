@@ -70,8 +70,8 @@ jobs:
       - name: Configure cPanel domain document root
         env:
           CPANEL_HOST: ${{ vars.CPANEL_FTP_HOST }}
-          CPANEL_USERNAME: ${{ vars.CPANEL_FTP_USERNAME }}
-          CPANEL_PASSWORD: ${{ secrets.CPANEL_FTP_PASSWORD }}
+          CPANEL_USERNAME: ${{ vars.CPANEL_USERNAME }}
+          CPANEL_PASSWORD: ${{ secrets.CPANEL_PASSWORD }}
         run: |
           response=$(curl --fail --silent --show-error \
             --user "$CPANEL_USERNAME:$CPANEL_PASSWORD" \
